@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chandu's Game Hub</title>
+
+<style>
+  :root{
+    --bg:#0f172a; 
+    --card:#1e293b; 
+    --muted:#cbd5e1; 
+    --accent:#2563eb;
+  }
+
+  body{
+    margin:0; 
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--bg); 
+    color:#fff;
+    display:flex; 
+    align-items:center; 
+    justify-content:center;
+    min-height:100vh; 
+    padding:24px;
+  }
+
+  .container{
+    max-width:980px; 
+    width:100%; 
+    text-align:center;
+  }
+
+  .title{ 
+    font-size:38px; 
+    margin-bottom:12px; 
+    font-weight:700; 
+  }
+
+  .subtitle{ 
+    color:var(--muted); 
+    margin-bottom:22px; 
+  }
+
+  .games{
+    display:grid; 
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); 
+    gap:18px;
+  }
+
+  .card{
+    background:var(--card); 
+    padding:22px; 
+    border-radius:14px;
+    box-shadow:0 8px 30px rgba(2,6,23,0.6); 
+    cursor:pointer; 
+    transition:transform .18s, background .18s;
+    display:flex; 
+    flex-direction:column; 
+    align-items:center; 
+    gap:8px;
+  }
+
+  .card:hover{ 
+    transform:translateY(-6px); 
+    background:#273449; 
+  }
+
+  .icon{ font-size:36px; }
+
+  h3{ margin:6px 0 0 0; }
+
+  p{ 
+    margin:6px 0 0 0; 
+    color:var(--muted); 
+    font-size:14px; 
+  }
+
+  .btn{
+    margin-top:14px; 
+    width:100%; 
+    padding:10px 12px; 
+    border-radius:10px; 
+    border:0;
+    background:var(--accent); 
+    color:#fff; 
+    font-weight:600; 
+    cursor:pointer;
+  }
+
+  .btn:hover{ 
+    background:#1d4ed8; 
+  }
+
+  .external-box{
+    margin-top:30px;
+    padding:18px;
+    background:#1e293b;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25);
+  }
+
+  .external-box a{
+    color:#38bdf8; 
+    font-size:18px; 
+    text-decoration:none; 
+    font-weight:700;
+  }
+
+  .logins{
+    margin-top:8px; 
+    font-size:14px; 
+    color:#94a3b8;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="title">🎮 Chandu's Game Hub</div>
+  <div class="subtitle">Play your local games or open the online maze game.</div>
+
+  <!-- ✅ Local Games (2 HTML files) -->
+  <div class="games">
+
+    <!-- ✅ Game 1 -->
+    <div class="card" onclick="location.href='key_wall.html'">
+      <div class="icon">🔐</div>
+      <h3>Key Wall</h3>
+      <p>Rotate pipes and connect Rocket → Earth.</p>
+      <button class="btn">Play Key Wall</button>
+    </div>
+
+    <!-- ✅ Game 2 -->
+    <div class="card" onclick="location.href='bubblegameaccenture.html'">
+      <div class="icon">🟢</div>
+      <h3>Bubble Game</h3>
+      <p>Click numbers in order.</p>
+      <button class="btn">Play Bubble Game</button>
+    </div>
+
+  </div>
+
+  <!-- ✅ External Link Game (Game 3) -->
+  <div class="external-box">
+    <a href="http://v2.gamingsonline.in" target="_blank">
+      ▶ Play Rat & The Maze (External Link)
+    </a>
+
+    <div class="logins">
+      Use the following login details:<br>
+      Email: <b>email1@gmail.com</b><br>
+      Password: <b>pass</b>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Maze Key & Door Game</title>
+<style>
+    body {
+        background: #0b0b0b;
+        color: white;
+        font-family: Arial;
+        text-align: center;
+        user-select: none;
+    }
+
+    #grid {
+        margin: 25px auto;
+        display: grid;
+        gap: 2px;
+    }
+
+    .cell {
+        width: 55px;
+        height: 55px;
+        background: #1c1c1c;
+        border: 1px solid #444;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+    }
+
+    #info { margin-top: 10px; font-size: 18px; }
+
+    button {
+        margin: 5px;
+        padding: 8px 20px;
+        font-size: 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    #pause { background: orange; }
+    #restart { background: red; color: white; }
+    #answer { background: #2e90ff; color: white; }
+
+    #answerBox {
+        margin-top: 20px;
+        white-space: pre;
+        font-family: monospace;
+        display: none;
+        font-size: 16px;
+    }
+
+    .blink {
+        animation: blink 0.2s alternate 4;
+    }
+
+    @keyframes blink {
+        from { background: #ff4545; }
+        to { background: #1c1c1c; }
+    }
+</style>
+</head>
+<body>
+
+<h1>Maze — Key & Door</h1>
+
+<div id="info">
+⏱ Time: <span id="time">240</span> sec  
+&nbsp;&nbsp; | &nbsp;&nbsp;
+🔁 Level: <span id="level">1</span>/5
+</div>
+
+<button id="pause">Pause</button>
+<button id="restart">Restart</button>
+<button id="answer">Show Answer</button>
+
+<div id="grid"></div>
+
+<div id="answerBox"></div>
+
+<script>
+let level = 1;
+let maxLevels = 5;
+let gridSize = 5;
+let grid = [];
+let walls = [];
+let player = {x:0,y:0};
+let keyPos = {};
+let doorPos = {};
+let hasKey = false;
+let timeLeft = 240;
+let timer;
+let paused = false;
+
+const gridDiv = document.getElementById("grid");
+const answerBox = document.getElementById("answerBox");
+
+function startTimer() {
+    timer = setInterval(() => {
+        if (!paused) {
+            timeLeft--;
+            document.getElementById("time").textContent = timeLeft;
+            if (timeLeft <= 0) {
+                alert("Time Over!");
+                restartGame();
+            }
+        }
+    }, 1000);
+}
+
+function randomWalls() {
+    walls = [];
+    let total = Math.floor(gridSize * 1.5);
+
+    while (walls.length < total) {
+        let r = Math.floor(Math.random()*gridSize);
+        let c = Math.floor(Math.random()*gridSize);
+        if ((r===0 && c===0) || (r===keyPos.y && c===keyPos.x) || (r===doorPos.y && c===doorPos.x)) continue;
+        if (!walls.some(w=>w.x===c && w.y===r)) walls.push({x:c,y:r});
+    }
+}
+
+function ensurePaths() {
+    // BFS check Start→Key and Key→Door
+    function bfs(sx,sy,tx,ty) {
+        let q=[[sx,sy]];
+        let vis = Array(gridSize).fill(0).map(()=>Array(gridSize).fill(false));
+        vis[sy][sx]=true;
+
+        while(q.length){
+            let [x,y]=q.shift();
+            if(x===tx && y===ty) return true;
+            let dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+            for(let d of dirs){
+                let nx=x+d[0], ny=y+d[1];
+                if(nx>=0&&ny>=0&&nx<gridSize&&ny<gridSize){
+                    if(!vis[ny][nx] && !walls.some(w=>w.x===nx && w.y===ny)) {
+                        vis[ny][nx]=true;
+                        q.push([nx,ny]);
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    while (true) {
+        randomWalls();
+        if (bfs(0,0,keyPos.x,keyPos.y) && bfs(keyPos.x,keyPos.y,doorPos.x,doorPos.y)) break;
+    }
+}
+
+function generateLevel() {
+    gridSize = level === 1 ? 5 : level === 2 ? 6 : 7;
+
+    gridDiv.style.gridTemplateColumns = `repeat(${gridSize}, 55px)`;
+
+    player = {x:0,y:0};
+
+    keyPos = {
+        x: Math.floor(Math.random()*(gridSize-1)),
+        y: Math.floor(Math.random()*(gridSize-1))
+    };
+
+    doorPos = {
+        x: gridSize-1,
+        y: gridSize-1
+    };
+
+    ensurePaths();
+    render();
+}
+
+function render() {
+    gridDiv.innerHTML = "";
+
+    for (let r=0; r<gridSize; r++) {
+        for (let c=0; c<gridSize; c++) {
+            let cell = document.createElement("div");
+            cell.className = "cell";
+
+            if (player.x===c && player.y===r) cell.textContent = "🧍";
+            else if (keyPos.x===c && keyPos.y===r && !hasKey) cell.textContent = "🔑";
+            else if (doorPos.x===c && doorPos.y===r) cell.textContent = "🚪";
+
+            gridDiv.appendChild(cell);
+        }
+    }
+}
+
+function hitWall(x,y) {
+    let index = y*gridSize + x;
+    let cell = gridDiv.children[index];
+    cell.classList.add("blink");
+    setTimeout(()=>cell.classList.remove("blink"),300);
+}
+
+function tryMove(dx,dy) {
+    if (paused) return;
+
+    let nx = player.x + dx;
+    let ny = player.y + dy;
+
+    if (nx<0||ny<0||nx>=gridSize||ny>=gridSize) return;
+
+    if (walls.some(w=>w.x===nx && w.y===ny)) {
+        hitWall(nx,ny);
+        player = {x:0,y:0};
+        if (hasKey) hasKey = false;
+        render();
+        return;
+    }
+
+    player = {x:nx,y:ny};
+
+    if (!hasKey && nx===keyPos.x && ny===keyPos.y) {
+        hasKey = true;
+    }
+
+    if (nx===doorPos.x && ny===doorPos.y) {
+        if (hasKey) nextLevel();
+    }
+
+    render();
+}
+
+function nextLevel() {
+    level++;
+    if (level > maxLevels) {
+        alert("YOU WON ALL LEVELS!");
+        restartGame();
+        return;
+    }
+    document.getElementById("level").textContent = level;
+    hasKey = false;
+    generateLevel();
+}
+
+function restartGame() {
+    level = 1;
+    hasKey = false;
+    timeLeft = 240;
+    document.getElementById("level").textContent = level;
+    generateLevel();
+}
+
+document.getElementById("restart").onclick = restartGame;
+document.getElementById("pause").onclick = () => paused=!paused;
+
+document.getElementById("answer").onclick = () => {
+    let text = "=== WITH WALLS ===\n";
+    for (let r=0;r<gridSize;r++){
+        for (let c=0;c<gridSize;c++){
+            if (walls.some(w=>w.x===c && w.y===r)) text+="[#] ";
+            else if (player.x===c && player.y===r) text+="(P) ";
+            else if (keyPos.x===c && keyPos.y===r) text+="(K) ";
+            else if (doorPos.x===c && doorPos.y===r) text+="(D) ";
+            else text+="[ ] ";
+        }
+        text+="\n";
+    }
+
+    
+    answerBox.style.display = "block";
+    answerBox.textContent = text;
+};
+
+document.addEventListener("keydown", e => {
+    if (e.key==="ArrowUp") tryMove(0,-1);
+    if (e.key==="ArrowDown") tryMove(0,1);
+    if (e.key==="ArrowLeft") tryMove(-1,0);
+    if (e.key==="ArrowRight") tryMove(1,0);
+});
+
+startTimer();
+generateLevel();
+</script>
+
+</body>
+</html>
